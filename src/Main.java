@@ -2,22 +2,16 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
+        Cinema cinema = new Cinema("Kinopark");
+        CinemaDatabase db = new CinemaDatabase();
 
-        Film film1 = new Film("Avatar 3", "Sci-fi", 190, 2025, 2400);
-        Film film2 = new Film("The Batman: Part II", "Action", 175, 2025, 2400);
-        Film film3 = new Film("M3GAN 2.0", "Horror", 118, 2025, 2400);
-        Film film4 = new PremiumFilm("Frozen 3", "Fantasy", 130, 2025, 2400);
+        for (Film f : db.loadFilms()) {
+            cinema.addFilm(f);
+        }
 
         Viewer v1 = new Viewer("Jenny", 18, true);
         Viewer v2 = new Viewer("Alan", 19, false);
         Viewer v3 = new StudentViewer("Aloni", 18, "ST1023");
-
-        Cinema cinema = new Cinema("Kinopark");
-
-        cinema.addFilm(film1);
-        cinema.addFilm(film2);
-        cinema.addFilm(film3);
-        cinema.addFilm(film4);
 
         cinema.addViewer(v1);
         cinema.addViewer(v2);
@@ -90,6 +84,7 @@ public class Main {
 
                 Film newFilm = new Film(title, genre, duration, year, price);
                 cinema.addFilm(newFilm);
+                db.saveFilm(newFilm);
 
                 System.out.println("Film added.");
             }
@@ -100,8 +95,16 @@ public class Main {
 
                 System.out.print("Enter index to remove: ");
                 int index = sc.nextInt();
+                sc.nextLine();
 
-                cinema.removeFilm(index);
+                if (index >= 0 && index < cinema.getFilms().size()) {
+                    Film removed = cinema.getFilms().get(index);
+                    cinema.removeFilm(index);
+                    db.deleteFilmByTitle(removed.getTitle());
+                    System.out.println("Film removed.");
+                } else {
+                    System.out.println("Invalid index.");
+                }
             }
         }
     }
